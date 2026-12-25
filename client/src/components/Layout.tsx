@@ -154,39 +154,46 @@ export function Layout({ children }: { children: ReactNode }) {
 
         {/* Mobile drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-slate-200 bg-white px-4 py-3 shadow-sm lg:hidden">
-            <nav aria-label="Mobile navigation" className="space-y-1">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-                        isActive
-                          ? 'bg-teal-50 text-teal-800'
-                          : 'text-slate-600 hover:bg-slate-100'
-                      }`
-                    }
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    {item.label}
-                  </NavLink>
-                );
-              })}
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-50"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Log out
-              </button>
-            </nav>
-          </div>
+          <>
+            <div
+              className="fixed inset-0 top-16 z-20 bg-slate-900/20 lg:hidden"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="fixed inset-x-0 top-16 z-30 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-slate-200 bg-white px-4 py-3 shadow-lg lg:hidden">
+              <nav aria-label="Mobile navigation" className="space-y-1">
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
+                          isActive
+                            ? 'bg-teal-50 text-teal-800'
+                            : 'text-slate-600 hover:bg-slate-100'
+                        }`
+                      }
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      {item.label}
+                    </NavLink>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-50"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Log out
+                </button>
+              </nav>
+            </div>
+          </>
         )}
 
         <main className="w-full flex-1 px-3 py-6 sm:px-5 lg:px-6 lg:py-8">

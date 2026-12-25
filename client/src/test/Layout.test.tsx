@@ -51,4 +51,29 @@ describe('Layout sidebar toggle', () => {
     ).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('demo@sweety.local')).toBeInTheDocument();
   });
+
+  it('opens mobile navigation menu fixed beneath the sticky header', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <Layout>
+          <div>Page content</div>
+        </Layout>
+      </MemoryRouter>
+    );
+
+    const menuBtn = screen.getByRole('button', { name: 'Open menu' });
+    await user.click(menuBtn);
+
+    const mobileNav = screen.getByRole('navigation', {
+      name: 'Mobile navigation',
+    });
+    expect(mobileNav).toBeInTheDocument();
+    expect(mobileNav.parentElement).toHaveClass('fixed', 'top-16');
+
+    await user.click(screen.getByRole('button', { name: 'Close menu' }));
+    expect(
+      screen.queryByRole('navigation', { name: 'Mobile navigation' })
+    ).not.toBeInTheDocument();
+  });
 });
