@@ -6,11 +6,24 @@ A full-stack demonstration blood glucose tracking web application built with **R
 
 ---
 
+## Tech Stack
+
+| Layer | Technologies |
+|-------|--------------|
+| **Frontend** | React 18, TypeScript, Vite 6, Tailwind CSS 3, React Router 6, Recharts 2, Lucide React, Zod |
+| **Backend** | Node.js (≥ 20), Express 4, TypeScript, `pg` (parameterized SQL), `bcrypt`, `jsonwebtoken`, Zod, Helmet, CORS, `cookie-parser` |
+| **Database** | PostgreSQL 16 with version-controlled SQL migrations |
+| **Testing** | Vitest 3, Supertest 7, React Testing Library, `jsdom` |
+| **Tooling & Containers** | ESLint 9, npm workspaces (root `package-lock.json`), Docker Compose, Nginx 1.27 |
+
+---
+
 ## Features
 
 ### Required Features
 - **Authentication & Authorization**
-  - Sign up, login, logout, and session check (`/api/auth/me`).
+  - Sign up, login, logout, session restore (`/api/auth/me`), and change password (`/api/auth/change-password`).
+  - Password show/hide eye toggle on Login, Sign Up, and Change Password forms.
   - Email normalization (`trim().toLowerCase()`) with case-insensitive unique index in PostgreSQL.
   - Password hashing with `bcrypt` (never stored or returned in plaintext).
   - JWT stored in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` configurable for HTTPS production).
@@ -38,14 +51,14 @@ A full-stack demonstration blood glucose tracking web application built with **R
   - **Month-to-date**: 1st day of the selected month through the selected date, inclusive.
   - **Previous Month (`monthly`)**: the **entire previous calendar month** (e.g., for `2026-10-15`, covers `2026-09-01` through `2026-09-30`), accurately handling Jan/Dec year rollovers, leap years, and 28/29/30/31-day months.
 - **UI & Accessibility**
-  - Clean teal/blue healthcare palette, white cards, `tabular-nums` for readings, responsive mobile/tablet/desktop layout.
+  - Clean teal/blue healthcare palette, white cards, `tabular-nums` for readings, collapsible desktop sidebar, fixed mobile navigation drawer, and compact medical disclaimer footer.
   - Accessible labels, visible focus indicators, keyboard-dismissible modals, loading/empty/success/error states.
 
 ### Implemented Bonuses
 - **Pagination** on `GET /api/readings?page=1&limit=20` with `total`, `totalPages`, `hasNext`, and `hasPrev` metadata.
 - **Recharts Line Chart** on Month-to-Date and Previous Month reports with labeled dates, `mg/dL` Y-axis, custom hover tooltip, and empty state.
 - **Docker Compose** reproducible stack (`postgres` with healthcheck, `backend` with automatic migrations on startup, `frontend` served via Nginx reverse proxy).
-- **Frontend React Testing Library tests** covering `ReadingForm` validation rules and `SummaryCards` empty/formatted states.
+- **Frontend React Testing Library tests** covering `ReadingForm`, `SummaryCards`, `PasswordInput`, `AccountPage`, `DisclaimerBanner`, and `Layout`.
 
 ---
 
@@ -149,6 +162,32 @@ docker compose down
 
 ---
 
+## Environment Variables
+
+Copy `.env.example` to `.env` before running locally or deploying. Never commit `.env` or real secrets.
+
+| Variable | Description | Default / Example |
+|----------|-------------|-------------------|
+| `NODE_ENV` | Runtime mode (`development`, `test`, `production`) | `development` |
+| `PORT` | Backend HTTP port | `4000` |
+| `APP_TIMEZONE` | IANA timezone used to compute "today" for future-date checks | `UTC` |
+| `AUTO_MIGRATE` | Run pending SQL migrations automatically on server startup (`true` in Docker Compose) | `false` |
+| `DATABASE_URL` | PostgreSQL connection string for development/production | `postgresql://sweety:sweety_dev_password@localhost:5432/sweety_db` |
+| `TEST_DATABASE_URL` | Separate PostgreSQL database for automated backend tests | `postgresql://sweety:sweety_dev_password@localhost:5432/sweety_test_db` |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` / `POSTGRES_PORT` | Used by `docker-compose.yml` to configure PostgreSQL | `sweety` / `sweety_dev_password` / `sweety_db` / `5432` |
+| `JWT_SECRET` | Secret for signing session JWTs (min 16 chars; use 32+ random chars in production) | `replace-with-a-long-random-secret-at-least-32-characters` |
+| `JWT_EXPIRES_IN` | Session JWT expiry duration | `7d` |
+| `COOKIE_SECURE` | Mark auth cookies `Secure` (`true` required behind HTTPS in production) | `false` |
+| `COOKIE_SAME_SITE` | Cookie `SameSite` attribute (`lax`, `strict`, `none`) | `lax` |
+| `BCRYPT_ROUNDS` | `bcrypt` cost factor (`4`–`15`) | `10` |
+| `CORS_ORIGIN` | Comma-separated allowed browser origins | `http://localhost:5173,http://localhost:8080` |
+| `VITE_API_BASE_URL` | Optional frontend API base path override | `/api` |
+| `DEMO_USER_NAME` / `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` | Synthetic demo account created by `npm run db:seed` | `Maya Demo` / `demo@sweety.local` / `DemoPass123!` |
+
+> Note: `docker-compose.yml` defines a placeholder fallback for `JWT_SECRET` only so local evaluation containers start cleanly. Always override `JWT_SECRET` and database credentials in `.env` for any non-local environment.
+
+---
+
 ## Synthetic Demo Account
 
 Created by `npm run db:seed` using **synthetic demonstration data only** (configurable via `.env`):
@@ -247,23 +286,23 @@ npm run build
 
 ## Submission Checklist
 
-- [ ] Review all files and confirm no `.env` file or real credentials are committed.
-- [ ] Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` and verify passing results.
-- [ ] Test fresh Docker Compose startup (`docker compose up --build -d`) and seed (`docker compose exec backend node dist/db/seed.js`).
-- [ ] Capture screenshots of Dashboard, Readings, Reports (with chart & empty state), and mobile layout using the synthetic demo account.
-- [ ] Push to a public GitHub repository with committed `package-lock.json`.
+- [x] Verify no `.env` file or real credentials are tracked or present in Git history.
+- [x] Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` with passing results.
+- [x] Verify Docker Compose startup (`postgres`, `backend`, `frontend` healthy) and repeatable seed (`node dist/db/seed.js`).
+- [x] Push to a public GitHub repository with committed `package-lock.json` (`https://github.com/Coder-Tarun01/Sweety-Blood-Glucose-Tracker`).
+- [ ] Optional: Capture and add desktop/mobile screenshots to `README.md` using the synthetic demo account.
 - [ ] Prepare a brief, truthful AI-assistance disclosure if requested by the recruiter.
 
 ---
 
 ## 2–3 Minute Demo Walkthrough Script
 
-1. **Intro & Auth (30s):** Open `/register` or `/login` and sign in with `demo@sweety.local` / `DemoPass123!`. Mention the HttpOnly JWT cookie + double-submit CSRF protection and demonstration-only disclaimer.
-2. **Dashboard Overview (30s):** Point out the calm healthcare layout, selected date picker, summary KPI cards (with 1-decimal average), 4-slot daily progress strip showing open slots for today, and recent readings.
+1. **Intro & Auth (30s):** Open `/register` or `/login` and sign in with `demo@sweety.local` / `DemoPass123!`. Highlight the password eye toggle, HttpOnly JWT cookie + double-submit CSRF protection, and concise medical disclaimer footer.
+2. **Dashboard Overview (30s):** Point out the calm healthcare layout, collapsible sidebar, selected date picker, summary KPI cards (with 1-decimal average), 4-slot daily progress strip showing open slots for today, and recent readings.
 3. **Readings CRUD & Validation (45s):** Navigate to `/readings`. Open **Add reading** and demonstrate:
    - Submitting empty → `"Please enter a glucose value."`
    - Entering `39` or `120.5` → `"Value must be a whole number between 40 and 600 mg/dL."`
    - Picking an already-recorded slot → `"You already have an After lunch reading for this date."`
    - Adding a valid reading, editing it (excluding self from duplicate check), and deleting with the confirmation modal.
 4. **Reports & Chart (45s):** Navigate to `/reports`. Switch between **Daily** (chronological slot order), **Month-to-date** (1st through selected date), and **Previous Month** (entire previous calendar month, e.g. pick Jan 15 to show full December rollover). Hover the Recharts line chart tooltip and pick an empty past date to show the friendly empty state (`—`, never misleading `0`).
-5. **Account & Wrap-up (15s):** Open `/account` to show normalized email, configured timezone, and logout control. Mention PostgreSQL constraints, parameterized SQL, advisory locks, and automated tests.
+5. **Account & Wrap-up (15s):** Open `/account` to show Email Address, Member Since, readable Time Zone, **Secure Session** indicator, **Change Password**, and logout control. Mention PostgreSQL constraints, parameterized SQL, advisory locks, and automated tests.
