@@ -5,11 +5,16 @@ import {
   findUserByEmail,
   findUserById,
   toPublicUser,
+  updateUserPassword,
   type PublicUser,
 } from '../repositories/userRepository.js';
 import { AppError, isPgError } from '../utils/errors.js';
 import { signAuthToken } from '../utils/jwt.js';
-import type { LoginInput, RegisterInput } from '../validation/auth.js';
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  RegisterInput,
+} from '../validation/auth.js';
 
 export interface AuthResult {
   user: PublicUser;
@@ -78,4 +83,31 @@ export async function getCurrentUser(userId: number): Promise<PublicUser> {
     throw new AppError(401, 'Account not found. Please log in again.', 'USER_NOT_FOUND');
   }
   return toPublicUser(user);
+}
+
+export async function changePassword(
+  userId: number,
+  input: ChangePasswordInput
+): Promise<void> {
+  const user = await findUserById(userId);
+  if (!user) {
+    throw new AppError(401, 'Account not found. Please log in again.', 'USER_NOT_FOUND');
+  }
+
+  const currentMatches = await bcrypt.compare(
+    input.currentPassword,
+    user.password_hash
+  );
+  if (!currentMatches) {
+    throw new AppError(
+      400,
+      'Current password is incorrect.',
+      'INVALID_CURRENT_PASSWORD',
+      { currentPassword: 'Current password is incorrect.' }
+    );
+  }
+
+  const env = getEnv();
+  const nextHash = await bcrypt.hash(input.newPassword, env.BCRYPT_ROUNDS);
+  await updateUserPassword(userId, nextHash);
 }

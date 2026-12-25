@@ -64,3 +64,24 @@ export function formatAverage(value: number | null): string {
   if (value === null) return '—';
   return value.toFixed(1);
 }
+
+/**
+ * Formats an IANA timezone identifier (e.g. "UTC", "Asia/Kolkata") into a
+ * readable label using the browser's Intl API, falling back gracefully.
+ */
+export function formatTimeZone(timeZone: string, now: Date = new Date()): string {
+  const cleaned = timeZone.replace(/_/g, ' ');
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      timeZoneName: 'long',
+    }).formatToParts(now);
+    const longName = parts.find((p) => p.type === 'timeZoneName')?.value;
+    if (longName && longName !== timeZone && longName !== cleaned) {
+      return `${longName} (${cleaned})`;
+    }
+    return cleaned;
+  } catch {
+    return cleaned;
+  }
+}

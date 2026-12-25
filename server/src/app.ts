@@ -9,6 +9,7 @@ import { authRouter } from './routes/authRoutes.js';
 import { healthRouter } from './routes/healthRoutes.js';
 import { readingRouter } from './routes/readingRoutes.js';
 import { reportRouter } from './routes/reportRoutes.js';
+import { AppError } from './utils/errors.js';
 
 export function createApp(): express.Express {
   const env = getEnv();
@@ -33,7 +34,13 @@ export function createApp(): express.Express {
           callback(null, true);
           return;
         }
-        callback(new Error(`Origin ${origin} not allowed by CORS`));
+        callback(
+          new AppError(
+            403,
+            'Request origin is not allowed.',
+            'CORS_ORIGIN_NOT_ALLOWED'
+          )
+        );
       },
       credentials: true,
       allowedHeaders: ['Content-Type', 'X-CSRF-Token'],

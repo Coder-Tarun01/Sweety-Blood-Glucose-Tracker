@@ -63,3 +63,16 @@ export async function createUser(input: {
   );
   return result.rows[0];
 }
+
+export async function updateUserPassword(
+  userId: number,
+  passwordHash: string
+): Promise<void> {
+  await query(
+    `UPDATE users
+     SET password_hash = $1,
+         updated_at = NOW()
+     WHERE id = $2`,
+    [passwordHash, userId]
+  );
+}

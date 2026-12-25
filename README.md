@@ -2,7 +2,7 @@
 
 A full-stack demonstration blood glucose tracking web application built with **React + TypeScript + Vite + Tailwind CSS**, **Node.js + Express + TypeScript**, and **PostgreSQL** (`pg` with parameterized SQL).
 
-> **Important Disclaimer:** Sweety is a demonstration/assessment project only. It does **not** provide medical diagnoses, clinical advice, or treatment recommendations. All validation limits (40–600 mg/dL, 4 readings per day) are application rules, not clinical thresholds.
+> **Disclaimer:** Sweety is designed for blood glucose tracking only. It does not provide medical diagnosis or treatment advice. The `40–600 mg/dL` reading range and 4-readings-per-day limit are application constraints, not clinical thresholds.
 
 ---
 
@@ -174,6 +174,7 @@ All endpoints return JSON. Protected endpoints require the `sweety_token` HttpOn
 | `POST` | `/api/auth/login` | No | Authenticate user and set HttpOnly JWT + CSRF cookies |
 | `POST` | `/api/auth/logout` | No | Clear session cookies |
 | `GET` | `/api/auth/me` | Yes | Return current user, CSRF token, timezone, and `today` |
+| `POST` | `/api/auth/change-password` | Yes | Verify current password and update bcrypt password hash |
 | `GET` | `/api/readings?date=YYYY-MM-DD&page=1&limit=20` | Yes | Paginated readings list (optional date filter) |
 | `POST` | `/api/readings` | Yes | Create reading (`readingDate`, `timeSlot`, `glucoseValue`) |
 | `GET` | `/api/readings/:id` | Yes | Fetch a single reading owned by the authenticated user |
@@ -220,10 +221,11 @@ npm run build
    - Transactions acquire `pg_advisory_xact_lock(hashtext('sweety:<userId>:<date>'))` so concurrent inserts/edits serialize cleanly and return accurate `409`/`400` messages rather than `500` errors.
    - Updating a reading across dates locks both dates in sorted order to avoid deadlocks.
 4. **Authentication & Security:**
-   - JWT lives in an `HttpOnly`, `SameSite=Lax` cookie so JavaScript cannot steal it via XSS.
-   - Mutating authenticated requests require a matching double-submit `X-CSRF-Token` header and pass an Origin check against `CORS_ORIGIN`.
-   - Ownership is enforced in SQL (`WHERE id = $1 AND user_id = $2`). Accessing another user's reading returns `404` so IDs cannot be enumerated.
-   - Notice: `COOKIE_SECURE=false` is used only for local HTTP development (`http://localhost`). Set `COOKIE_SECURE=true` behind HTTPS in production.
+   - **Password Hashing:** User passwords are hashed with `bcrypt` using per-user salts (`BCRYPT_ROUNDS` env var, default `10`) and are never stored, logged, or returned in plaintext.
+   - **HttpOnly JWT Cookie:** Signed session JWTs are stored in an `HttpOnly`, `SameSite=Lax` cookie (`sweety_token`) so client-side JavaScript cannot access them via XSS.
+   - **CSRF Protection:** On login, register, and session restore, the server issues a double-submit `sweety_csrf` cookie paired with a required `X-CSRF-Token` header on mutating authenticated requests, alongside an `Origin` check against the `CORS_ORIGIN` allowlist.
+   - **User Scoping:** Ownership is enforced in SQL (`WHERE id = $1 AND user_id = $2`). Accessing another user's reading returns `404` so IDs cannot be enumerated.
+   - **Production HTTPS Note:** `COOKIE_SECURE=false` is used only for local HTTP development (`http://localhost`). Set `COOKIE_SECURE=true` behind HTTPS in production.
 5. **Future Improvements (Intentionally Out of Scope):**
    - **Redis Report Caching:** Cache daily/MTD/monthly summaries keyed by `userId:type:date` with explicit invalidation on reading create/update/delete.
    - **BullMQ Reminder Jobs:** Scheduled background reminders for missed reading slots.

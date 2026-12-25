@@ -33,5 +33,34 @@ export const loginSchema = z.object({
     .min(1, 'Please enter your password.'),
 });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string({ required_error: 'Please enter your current password.' })
+      .min(1, 'Please enter your current password.'),
+    newPassword: z
+      .string({ required_error: 'Please enter a new password.' })
+      .min(8, 'New password must be at least 8 characters.')
+      .max(72, 'New password must be 72 characters or fewer.'),
+    confirmPassword: z
+      .string({ required_error: 'Please confirm your new password.' })
+      .min(1, 'Please confirm your new password.')
+      .optional(),
+  })
+  .refine(
+    (data) =>
+      data.confirmPassword === undefined ||
+      data.newPassword === data.confirmPassword,
+    {
+      path: ['confirmPassword'],
+      message: 'New passwords do not match.',
+    }
+  )
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    path: ['newPassword'],
+    message: 'New password must be different from your current password.',
+  });
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

@@ -33,6 +33,24 @@ export const registerFormSchema = z.object({
     .max(72, 'Password must be 72 characters or fewer.'),
 });
 
+export const changePasswordFormSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Please enter your current password.'),
+    newPassword: z
+      .string()
+      .min(8, 'New password must be at least 8 characters.')
+      .max(72, 'New password must be 72 characters or fewer.'),
+    confirmPassword: z.string().min(1, 'Please confirm your new password.'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'New passwords do not match.',
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    path: ['newPassword'],
+    message: 'New password must be different from your current password.',
+  });
+
 export function validateGlucoseValueInput(raw: string): string | null {
   const trimmed = raw.trim();
   if (trimmed === '') {

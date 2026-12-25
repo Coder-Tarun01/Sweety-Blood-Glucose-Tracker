@@ -180,9 +180,9 @@ export function RegisterPage() {
           </p>
         </div>
 
-        <div className="mt-5">
-          <DisclaimerBanner compact />
-        </div>
+        <footer className="mt-6">
+          <DisclaimerBanner />
+        </footer>
       </div>
     </div>
   );

@@ -135,4 +135,89 @@ describe('Authentication API', () => {
     const meAfter = await user.agent.get('/api/auth/me');
     expect(meAfter.status).toBe(401);
   });
+
+  it('requires auth and CSRF, validates inputs, and changes password securely', async () => {
+    expect(
+      (
+        await request(app).post('/api/auth/change-password').send({
+          currentPassword: 'Password123!',
+          newPassword: 'NewPassword123!',
+          confirmPassword: 'NewPassword123!',
+        })
+      ).status
+    ).toBe(401);
+
+    const user = await createAuthenticatedUser(
+      'Change Pass',
+      'changepass@example.com',
+      'OldPassword123!'
+    );
+
+    const missingCsrf = await user.agent.post('/api/auth/change-password').send({
+      currentPassword: 'OldPassword123!',
+      newPassword: 'NewPassword123!',
+      confirmPassword: 'NewPassword123!',
+    });
+    expect(missingCsrf.status).toBe(403);
+
+    const wrongCurrent = await user.agent
+      .post('/api/auth/change-password')
+      .set('X-CSRF-Token', user.csrfToken)
+      .send({
+        currentPassword: 'WrongPassword!',
+        newPassword: 'NewPassword123!',
+        confirmPassword: 'NewPassword123!',
+      });
+    expect(wrongCurrent.status).toBe(400);
+    expect(wrongCurrent.body.error).toBe('Current password is incorrect.');
+
+    const mismatch = await user.agent
+      .post('/api/auth/change-password')
+      .set('X-CSRF-Token', user.csrfToken)
+      .send({
+        currentPassword: 'OldPassword123!',
+        newPassword: 'NewPassword123!',
+        confirmPassword: 'DifferentPassword123!',
+      });
+    expect(mismatch.status).toBe(400);
+    expect(mismatch.body.error).toBe('New passwords do not match.');
+
+    const samePassword = await user.agent
+      .post('/api/auth/change-password')
+      .set('X-CSRF-Token', user.csrfToken)
+      .send({
+        currentPassword: 'OldPassword123!',
+        newPassword: 'OldPassword123!',
+        confirmPassword: 'OldPassword123!',
+      });
+    expect(samePassword.status).toBe(400);
+    expect(samePassword.body.error).toBe(
+      'New password must be different from your current password.'
+    );
+
+    const ok = await user.agent
+      .post('/api/auth/change-password')
+      .set('X-CSRF-Token', user.csrfToken)
+      .send({
+        currentPassword: 'OldPassword123!',
+        newPassword: 'BrandNewPassword123!',
+        confirmPassword: 'BrandNewPassword123!',
+      });
+    expect(ok.status).toBe(200);
+    expect(ok.body.message).toBe('Password updated successfully.');
+
+    // Old password no longer works
+    const oldLogin = await request(app).post('/api/auth/login').send({
+      email: 'changepass@example.com',
+      password: 'OldPassword123!',
+    });
+    expect(oldLogin.status).toBe(401);
+
+    // New password works
+    const newLogin = await request(app).post('/api/auth/login').send({
+      email: 'changepass@example.com',
+      password: 'BrandNewPassword123!',
+    });
+    expect(newLogin.status).toBe(200);
+  });
 });

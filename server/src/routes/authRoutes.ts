@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getEnv } from '../config/env.js';
 import { requireAuth } from '../middleware/auth.js';
 import {
+  changePassword,
   getCurrentUser,
   loginUser,
   registerUser,
@@ -12,7 +13,11 @@ import {
   setAuthCookies,
 } from '../utils/cookies.js';
 import { getTodayDateString } from '../utils/dates.js';
-import { loginSchema, registerSchema } from '../validation/auth.js';
+import {
+  changePasswordSchema,
+  loginSchema,
+  registerSchema,
+} from '../validation/auth.js';
 
 export const authRouter = Router();
 
@@ -69,6 +74,16 @@ authRouter.get('/me', requireAuth, async (req, res, next) => {
       timezone: env.APP_TIMEZONE,
       today: getTodayDateString(env.APP_TIMEZONE),
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+authRouter.post('/change-password', requireAuth, async (req, res, next) => {
+  try {
+    const input = changePasswordSchema.parse(req.body);
+    await changePassword(req.user!.id, input);
+    res.json({ message: 'Password updated successfully.' });
   } catch (err) {
     next(err);
   }

@@ -1,22 +1,19 @@
 import { Info } from 'lucide-react';
 
-export function DisclaimerBanner({ compact = false }: { compact?: boolean }) {
+export function DisclaimerBanner() {
   return (
     <div
       role="note"
-      className={`flex items-start gap-2.5 rounded-lg border border-sky-200 bg-sky-50/80 text-sky-900 ${
-        compact ? 'px-3 py-2 text-xs' : 'px-4 py-3 text-sm'
-      }`}
+      aria-label="Medical disclaimer"
+      className="flex items-start justify-center gap-2 border-t border-slate-200/80 pt-4 text-xs text-slate-500 sm:items-center"
     >
       <Info
-        className={`shrink-0 text-sky-700 ${compact ? 'mt-0.5 h-3.5 w-3.5' : 'mt-0.5 h-4 w-4'}`}
+        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 sm:mt-0"
         aria-hidden="true"
       />
       <p className="leading-relaxed">
-        <span className="font-semibold">Demonstration tracker only:</span>{' '}
-        Sweety is a portfolio/assessment project and does not provide medical
-        diagnoses or treatment advice. Validation limits (40–600 mg/dL) are
-        application rules, not clinical thresholds.
+        Disclaimer: Sweety is designed for blood glucose tracking only. It does
+        not provide medical diagnosis or treatment advice.
       </p>
     </div>
   );

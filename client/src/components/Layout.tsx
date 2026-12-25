@@ -149,10 +149,10 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="w-full flex-1 px-3 py-6 sm:px-5 lg:px-6 lg:py-8">
           {children}
-          <footer className="mt-10 pt-4">
-            <DisclaimerBanner compact />
+          <footer className="mt-10">
+            <DisclaimerBanner />
           </footer>
         </main>
       </div>

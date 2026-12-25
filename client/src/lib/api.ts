@@ -117,6 +117,16 @@ export const api = {
     me() {
       return request<AuthResponse>('/auth/me');
     },
+    changePassword(payload: {
+      currentPassword: string;
+      newPassword: string;
+      confirmPassword: string;
+    }) {
+      return request<{ message: string }>('/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
   },
 
   readings: {
